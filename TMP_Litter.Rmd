@@ -2,7 +2,9 @@
 title: "Alice's TEMPEST litter analysis"
 author: "AES"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
-output: html_document
+output:
+  pdf_document: default
+  html_document: default
 ---
 
 ```{r setup, include=FALSE}
@@ -16,6 +18,7 @@ library(tidyr)
 library(zoo)
 theme_set(theme_bw())
 library(terra)
+library(tinytex)
 ```
 
 ## Read in Data
