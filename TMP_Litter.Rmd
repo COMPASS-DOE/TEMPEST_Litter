@@ -3,8 +3,8 @@ title: "Alice's TEMPEST litter analysis"
 author: "AES"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
 output:
-  pdf_document: default
   html_document: default
+  pdf_document: default
 ---
 
 ```{r setup, include=FALSE}
