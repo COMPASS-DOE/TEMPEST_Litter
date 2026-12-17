@@ -464,7 +464,64 @@ litter_ann_perplot_m2 %>%
 
 ```
 
+## Allocation of masses per year
+
 ```{r}
+
+# create a spreadsheet that tell us for each year, what are the collection days and total mass for each collection
+
+# litter_allocation <- litter %>%
+  
+#group_by(Plot, Date_collected, species = "Leaf_All") %>%
+  #summarise(
+   # Total_Mass = sum(value, na.rm = TRUE),
+    #.groups = "drop"
+  #)
+
+## group_by(Plot, Date) groups all observations by plot and collection date.
+
+## summarise() calculates the total mass for each group.
+
+## sum(Mass, na.rm = TRUE) adds together all species and all 12 traps while ignoring missing values.
+
+## .groups = "drop" removes the grouping structure after the calculation.
+
+litter_allocation <- read_csv("TEMPEST litter data - Masses.csv", 
+                   skip = 1, show_col_types = FALSE) 
+litter_allocation %>%
+## drop rows with no date collected information
+  filter(!is.na(Date_collected)) %>% 
+  # select the columns we care about, renaming one as we go
+  select(Plot, Trap, Date_collected, 
+         Leaf_ACRU, Leaf_FAGR, Leaf_LITU, Leaf_Other, Leaf_All = All_Leaf) %>%
+  # fill in All_Leaf if empty
+  mutate(Leaf_All = if_else(condition = is.na(Leaf_All),
+                            true = Leaf_ACRU + Leaf_FAGR + Leaf_LITU + Leaf_Other,
+                            false = Leaf_All)) %>%
+  # reshape the data into 'long' form
+  pivot_longer(starts_with("Leaf_"), names_to = "species") %>%
+  ## convert date collected column into an actual date format
+  mutate(Date_collected = mdy(Date_collected),
+         Year = year(Date_collected),
+         ## TEMPEST traps are 0.5 m2 (71 cm x 71 cm)
+         ## so calculate g/m2 for all masses
+         value = value / 0.5) ->
+  litter_allocation
+
+litter_allocation %>%
+  group_by(Plot, Date_collected) %>%
+  filter(species == "Leaf_All") %>%
+  summarise(
+    litter_allocation = sum(value, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+litter_by_date <- litter_allocation %>%
+  group_by(Year, Date_collected) %>%
+  summarise(
+    Total_Litter = sum(value, na.rm = TRUE),
+    .groups = "drop"
+  )
 
 ```
 
