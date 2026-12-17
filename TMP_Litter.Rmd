@@ -509,17 +509,18 @@ litter_allocation %>%
   litter_allocation
 
 litter_allocation %>%
-  group_by(Plot, Date_collected) %>%
   filter(species == "Leaf_All") %>%
+  group_by(Plot, Date_collected, species) %>%
   summarise(
     litter_allocation = sum(value, na.rm = TRUE),
     .groups = "drop"
-  )
+  ) ->
+  litter_by_plot
 
-litter_by_date <- litter_allocation %>%
-  group_by(Year, Date_collected) %>%
+litter_by_date <- litter_by_plot %>%
+  group_by(Date_collected) %>%
   summarise(
-    Total_Litter = sum(value, na.rm = TRUE),
+    total_litter = sum(litter_allocation, na.rm = TRUE),
     .groups = "drop"
   )
 
