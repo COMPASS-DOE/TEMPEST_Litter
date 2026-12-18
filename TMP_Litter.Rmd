@@ -470,28 +470,13 @@ litter_ann_perplot_m2 %>%
 
 # create a spreadsheet that tell us for each year, what are the collection days and total mass for each collection
 
-# litter_allocation <- litter %>%
-  
-#group_by(Plot, Date_collected, species = "Leaf_All") %>%
-  #summarise(
-   # Total_Mass = sum(value, na.rm = TRUE),
-    #.groups = "drop"
-  #)
-
-## group_by(Plot, Date) groups all observations by plot and collection date.
-
-## summarise() calculates the total mass for each group.
-
-## sum(Mass, na.rm = TRUE) adds together all species and all 12 traps while ignoring missing values.
-
-## .groups = "drop" removes the grouping structure after the calculation.
-
 litter_allocation <- read_csv("TEMPEST litter data - Masses.csv", 
                    skip = 1, show_col_types = FALSE) 
 litter_allocation %>%
 ## drop rows with no date collected information
   filter(!is.na(Date_collected)) %>% 
   # select the columns we care about, renaming one as we go
+  ## WHY CAN'T I PULL IN DOY COLUMN??
   select(Plot, Trap, Date_collected, 
          Leaf_ACRU, Leaf_FAGR, Leaf_LITU, Leaf_Other, Leaf_All = All_Leaf) %>%
   # fill in All_Leaf if empty
@@ -510,7 +495,7 @@ litter_allocation %>%
 
 litter_allocation %>%
   filter(species == "Leaf_All") %>%
-  group_by(Plot, Date_collected, species) %>%
+  group_by(Plot, Date_collected, species, Year) %>%
   summarise(
     litter_allocation = sum(value, na.rm = TRUE),
     .groups = "drop"
@@ -518,11 +503,29 @@ litter_allocation %>%
   litter_by_plot
 
 litter_by_date <- litter_by_plot %>%
-  group_by(Date_collected) %>%
+  group_by(Date_collected, Year) %>%
   summarise(
     total_litter = sum(litter_allocation, na.rm = TRUE),
     .groups = "drop"
-  )
+  ) ->
+  litter_by_date
+
+ggplot(litter_by_date,
+       aes(x = Date_collected,
+           y = total_litter,
+           color = factor(Year))) +
+  geom_point(size = 2) +
+  geom_line(aes(group = Year)) +
+  labs(
+    x = "Day of Year",
+    y = "Leaf Litter Collected",
+    color = "Year",
+    title = "Leaf Litter Collection by DOY"
+  ) +
+  theme_classic()
+
+
+
 
 ```
 
