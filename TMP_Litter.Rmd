@@ -477,7 +477,7 @@ litter_allocation %>%
   filter(!is.na(Date_collected)) %>% 
   # select the columns we care about, renaming one as we go
   ## WHY CAN'T I PULL IN DOY COLUMN??
-  select(Plot, Trap, Date_collected, 
+  select(Plot, Trap, Date_collected, Collection_DOY, 
          Leaf_ACRU, Leaf_FAGR, Leaf_LITU, Leaf_Other, Leaf_All = All_Leaf) %>%
   # fill in All_Leaf if empty
   mutate(Leaf_All = if_else(condition = is.na(Leaf_All),
@@ -495,20 +495,37 @@ litter_allocation %>%
 
 litter_allocation %>%
   filter(species == "Leaf_All") %>%
-  group_by(Plot, Date_collected, species, Year) %>%
+  group_by(Plot,Date_collected, Collection_DOY, species, Year) %>%
   summarise(
     litter_allocation = sum(value, na.rm = TRUE),
     .groups = "drop"
   ) ->
   litter_by_plot
 
+
 litter_by_date <- litter_by_plot %>%
-  group_by(Date_collected, Year) %>%
+  group_by(Date_collected, Collection_DOY, Year) %>%
   summarise(
     total_litter = sum(litter_allocation, na.rm = TRUE),
     .groups = "drop"
   ) ->
   litter_by_date
+
+ggplot(litter_by_date,
+       aes(x = Collection_DOY,
+           y = total_litter,
+           color = factor(Year))) +
+  geom_point(size = 2) +
+  geom_line(aes(group = Year)) +
+  labs(
+    x = "Day of Year",
+    y = "Leaf Litter Collected (g)",
+    color = "Year",
+    title = "Leaf Litter Collection by DOY"
+  ) +
+  theme_classic()
+
+## by date
 
 ggplot(litter_by_date,
        aes(x = Date_collected,
@@ -518,13 +535,29 @@ ggplot(litter_by_date,
   geom_line(aes(group = Year)) +
   labs(
     x = "Day of Year",
-    y = "Leaf Litter Collected",
+    y = "Leaf Litter Collected (g)",
     color = "Year",
     title = "Leaf Litter Collection by DOY"
   ) +
   theme_classic()
 
+## same plot but with removal of years with inconsistent collections
 
+litter_by_date %>%
+  filter(Year %in% c("2019", "2020", "2025", "2026")) %>%
+
+ggplot(aes(x = Collection_DOY,
+           y = total_litter,
+           color = factor(Year))) +
+  geom_point(size = 2) +
+  geom_line(aes(group = Year)) +
+  labs(
+    x = "Day of Year",
+    y = "Leaf Litter Collected (g)",
+    color = "Year",
+    title = "Leaf Litter Collection by DOY"
+  ) +
+  theme_classic()
 
 
 ```
